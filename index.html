@@ -141,6 +141,26 @@
   .set-foot i { font-family: var(--font-accent); font-weight: 300; }
   @media (prefers-reduced-motion: reduce) { .sheet { animation: none; } .set-loc.wait .sw::after { animation: none; } }
 
+  /* ---- photo album: a strip under a stop, tap to open the viewer ---- */
+  .album { margin: 10px 0 2px; display: grid; gap: 8px; }
+  .album-head { display: flex; align-items: baseline; justify-content: space-between; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  .album-head i { font-family: var(--font-accent); font-style: italic; font-weight: 300; font-size: 15px; letter-spacing: 0; text-transform: none; color: var(--fg); }
+  .album-strip { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; scrollbar-width: none; margin-right: calc(-1 * max(16px, env(safe-area-inset-right, 0px))); padding-right: max(16px, env(safe-area-inset-right, 0px)); scroll-padding-right: 16px; }
+  .album-strip::-webkit-scrollbar { display: none; }
+  .album-strip .ph { flex: 0 0 auto; width: 132px; aspect-ratio: 4 / 5; scroll-snap-align: start; border-radius: 8px; overflow: hidden; border: 1px solid var(--line); background: #0B0A09; padding: 0; cursor: pointer; }
+  .album-strip .ph img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .album-strip .ph:active img { opacity: .8; }
+
+  .viewer { position: fixed; inset: 0; z-index: 60; background: #000; display: grid; grid-template-rows: auto 1fr; }
+  .viewer[hidden] { display: none; }
+  .viewer-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 10px; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  .viewer-bar i { font-family: var(--font-accent); font-style: italic; font-weight: 300; font-size: 15px; letter-spacing: 0; text-transform: none; color: var(--fg); margin-right: auto; }
+  .viewer-bar button { background: none; border: 1px solid var(--line); color: var(--fg); border-radius: 999px; width: 34px; height: 34px; font-size: 18px; line-height: 1; cursor: pointer; }
+  .viewer-track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; scrollbar-width: none; height: 100%; min-height: 0; }
+  .viewer-track::-webkit-scrollbar { display: none; }
+  .viewer-track figure { flex: 0 0 100%; margin: 0; scroll-snap-align: center; display: grid; place-items: center; padding: 0 0 calc(16px + env(safe-area-inset-bottom, 0px)); min-width: 0; height: 100%; }
+  .viewer-track img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
+
   /* ---- page column ---- */
   .page {
     max-width: 560px; margin: 0 auto;
@@ -782,6 +802,15 @@
       <p class="accent">12 min from the hotel. No rush.</p>
       <p class="where"><a href="https://www.google.com/maps/search/?api=1&query=Grand'Place+Place+du+General+de+Gaulle+Lille" target="_blank" rel="noopener">Grand'Place</a><a href="https://www.google.com/maps/search/?api=1&query=Vieille+Bourse+Lille" target="_blank" rel="noopener">Vieille Bourse</a><a href="https://www.google.com/maps/search/?api=1&query=Place+Rihour+Lille" target="_blank" rel="noopener">Place Rihour</a></p>
       <details class="more"><summary>More</summary><div class="more-body"><p>The column in the middle of Grand'Place is the Déesse, raised in 1845 to remember the siege of 1792, when the city held out against the Austrians. The ornate 1930s building with the lettering on the roof is the old Voix du Nord newspaper.</p><p>The Vieille Bourse is twenty-four identical merchants' houses around one courtyard, built in 1652 just before Lille became French. The courtyard is the best bit: second-hand booksellers and chess players most afternoons.</p><p>Place Rihour has the remains of the Dukes of Burgundy's palace, now the tourist office. The streets between it and Grand'Place are the shopping ones.</p></div></details>
+      <div class="album" data-album="Vieux-Lille">
+        <div class="album-head"><i>Vieux-Lille</i><span>4 photos</span></div>
+        <div class="album-strip">
+          <button type="button" class="ph" data-src="photos/vieux-lille-01.jpg"><img src="photos/vieux-lille-01-t.jpg" alt="Vieille Bourse courtyard" loading="lazy"></button>
+          <button type="button" class="ph" data-src="photos/vieux-lille-02.jpg"><img src="photos/vieux-lille-02-t.jpg" alt="Streets of Vieux-Lille" loading="lazy"></button>
+          <button type="button" class="ph" data-src="photos/vieux-lille-03.jpg"><img src="photos/vieux-lille-03-t.jpg" alt="Arturo Fuente Rare Pink" loading="lazy"></button>
+          <button type="button" class="ph" data-src="photos/vieux-lille-04.jpg"><img src="photos/vieux-lille-04-t.jpg" alt="Yves at the cigar shop" loading="lazy"></button>
+        </div>
+      </div>
     </article>
 
     <article class="stop" data-t="2026-12-05T15:00">
@@ -972,6 +1001,11 @@
     <span class="desc">hospitality Belgium</span>
   </footer>
 </main>
+<div class="viewer" id="viewer" hidden>
+  <div class="viewer-bar"><i id="viewer-title"></i><span id="viewer-count"></span><button type="button" id="viewer-close" aria-label="Close">&times;</button></div>
+  <div class="viewer-track" id="viewer-track"></div>
+</div>
+
 
 <script>
 (function () {
@@ -1240,6 +1274,34 @@
       var top = document.getElementById('map').getBoundingClientRect().top + window.pageYOffset - 70;
       window.scrollTo({ top: top, behavior: 'smooth' });
     });
+  })();
+
+
+  /* ---- photo viewer ---- */
+  (function () {
+    var v = document.getElementById('viewer'), track = document.getElementById('viewer-track'), title = document.getElementById('viewer-title'), count = document.getElementById('viewer-count');
+    if (!v) return;
+    var n = 0;
+    function update() { var i = Math.round(track.scrollLeft / track.clientWidth) + 1; count.textContent = Math.min(n, Math.max(1, i)) + ' / ' + n; }
+    function open(album, idx) {
+      var phs = album.querySelectorAll('.ph'); n = phs.length;
+      title.textContent = album.getAttribute('data-album') || '';
+      track.innerHTML = '';
+      phs.forEach(function (b) {
+        var f = document.createElement('figure'), im = document.createElement('img');
+        im.src = b.getAttribute('data-src'); im.alt = b.querySelector('img').alt; f.appendChild(im); track.appendChild(f);
+      });
+      v.hidden = false; document.body.style.overflow = 'hidden';
+      track.scrollLeft = idx * track.clientWidth; update();
+    }
+    function close() { v.hidden = true; document.body.style.overflow = ''; track.innerHTML = ''; }
+    document.querySelectorAll('.album').forEach(function (album) {
+      album.querySelectorAll('.ph').forEach(function (b, i) { b.addEventListener('click', function () { open(album, i); }); });
+    });
+    track.addEventListener('scroll', update, { passive: true });
+    document.getElementById('viewer-close').addEventListener('click', close);
+    track.addEventListener('click', function (e) { if (e.target === track || e.target.tagName === 'FIGURE') close(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !v.hidden) close(); });
   })();
 
 
