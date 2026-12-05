@@ -178,6 +178,13 @@
   .block p.soft { color: var(--muted); }
   .block ul { margin: 0; padding-left: 18px; color: var(--muted); font-size: 15px; display: grid; gap: 4px; }
   .note h2 { color: var(--muted); }
+  #gtk > summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 12px; }
+  #gtk > summary::-webkit-details-marker { display: none; }
+  .gtk-hint { font-family: var(--font-accent); font-style: italic; font-weight: 300; font-size: 15px; color: var(--dim); }
+  #gtk[open] .gtk-hint { display: none; }
+  .gtk-body { display: grid; gap: 10px; padding-top: 14px; }
+  .gtk-body .wxstrip { margin: 0 0 6px; }
+  .gtk-more { padding-top: 2px; }
 
   details > summary { cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: space-between; }
   details > summary::-webkit-details-marker { display: none; }
@@ -566,7 +573,9 @@
   </section>
 
   <section class="block note" id="goodtoknow">
-    <h2>Good to know</h2>
+    <details id="gtk">
+      <summary><h2>Good to know</h2><span class="gtk-hint">Weather, market, parking</span></summary>
+      <div class="gtk-body">
     <div class="wxstrip" id="wxstrip" hidden>
       <div class="wxs-day" data-strip="2026-12-05"><span class="wxs-label">Sat</span><div class="wxs-row"></div></div>
       <div class="wxs-day" data-strip="2026-12-06"><span class="wxs-label">Sun</span><div class="wxs-row"></div></div>
@@ -574,7 +583,9 @@
     <p>The Christmas market is on, on Place Rihour: Saturday 11:00 to 22:00, Sunday 11:00 to 20:30, with the big wheel and an 18 m tree on Grand'Place. Sunday is Saint-Nicolas, so expect families on the squares. Sunset is around 16:50, so Vieux-Lille by day and the market after dark.</p>
     <p class="soft peugeot-only">The Peugeot goes straight to the hotel's own parking.</p>
     <p class="soft buzz-only">The ID. Buzz goes to Parking Euralille Grand Palais / Zénith, 2.80 m clearance, a 12-minute walk from the hotel. The shopping-centre car park next door is 1.90 m, so not that one.</p>
-      <details class="more"><summary>More</summary><div class="more-body"><p>The market has about ninety chalets, mulled wine, waffles and the usual, plus light-and-music parades on weekend evenings. The wheel is 50 m tall and the best view of the Flemish façades you'll get. The Rihour metro stop is under the square, so Saturday night is busy; mid-afternoon Sunday is calmer.</p><p>LOSC play Auxerre at home on Saturday. The stadium is out in Villeneuve-d'Ascq, so the centre isn't affected, but the A1 and the ring road near the stadium will be busy around kick-off.</p></div></details>
+        <div class="more-body gtk-more"><p>The market has about ninety chalets, mulled wine, waffles and the usual, plus light-and-music parades on weekend evenings. The wheel is 50 m tall and the best view of the Flemish façades you'll get. The Rihour metro stop is under the square, so Saturday night is busy; mid-afternoon Sunday is calmer.</p><p>LOSC play Auxerre at home on Saturday. The stadium is out in Villeneuve-d'Ascq, so the centre isn't affected, but the A1 and the ring road near the stadium will be busy around kick-off.</p></div>
+      </div>
+    </details>
   </section>
 
   <section class="block">
