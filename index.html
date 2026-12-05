@@ -223,6 +223,22 @@
   .wx .sep { color: var(--dim); }
   .rainplan { margin: 10px 0 0; padding: 10px 12px; border-left: 2px solid var(--now); font-size: 14px; color: var(--fg); background: rgba(74,140,255,.06); }
   .rainplan i { font-family: var(--font-accent); font-style: italic; font-weight: 300; color: var(--muted); }
+  /* ---- two-hourly forecast strip ---- */
+  .wxstrip { display: grid; gap: 10px; margin: 4px 0 18px; }
+  .wxs-day { display: grid; grid-template-columns: 34px 1fr; align-items: center; gap: 6px; }
+  .wxs-label { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+  .wxs-row { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; min-width: 0; }
+  .wxs-cell { display: grid; justify-items: center; gap: 3px; padding: 6px 0 5px; border-radius: 6px; background: #0E0D0B; border: 1px solid var(--line); min-width: 0; }
+  .wxs-cell.now { border-color: var(--now); }
+  .wxs-cell.night { background: #090807; }
+  .wxs-h { font-size: 10px; letter-spacing: .06em; color: var(--dim); font-variant-numeric: tabular-nums; }
+  .wxs-cell svg { width: 16px; height: 16px; color: var(--fg); }
+  .wxs-cell.night svg { color: var(--muted); }
+  .wxs-t { font-size: 12.5px; font-weight: 500; color: var(--fg); font-variant-numeric: tabular-nums; }
+  .wxs-r { font-size: 10px; color: var(--now); font-variant-numeric: tabular-nums; min-height: 12px; }
+  .wxs-r:empty::before { content: "·"; color: var(--line); }
+  .wxs-cell:nth-child(n+7) { display: none; }
+  @media (min-width: 440px) { .wxs-cell:nth-child(n+7) { display: grid; } }
   .wx-note { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--dim); }
 
   /* ---- map: schematic, drawn from the real coordinates ---- */
@@ -545,6 +561,10 @@
 
   <section class="block note" id="goodtoknow">
     <h2>Good to know</h2>
+    <div class="wxstrip" id="wxstrip" hidden>
+      <div class="wxs-day" data-strip="2026-12-05"><span class="wxs-label">Sat</span><div class="wxs-row"></div></div>
+      <div class="wxs-day" data-strip="2026-12-06"><span class="wxs-label">Sun</span><div class="wxs-row"></div></div>
+    </div>
     <p>The Christmas market is on, on Place Rihour: Saturday 11:00 to 22:00, Sunday 11:00 to 20:30, with the big wheel and an 18 m tree on Grand'Place. Sunday is Saint-Nicolas, so expect families on the squares. Sunset is around 16:50, so Vieux-Lille by day and the market after dark.</p>
     <p class="soft peugeot-only">The Peugeot goes straight to the hotel's own parking.</p>
     <p class="soft buzz-only">The ID. Buzz goes to Parking Euralille Grand Palais / Zénith, 2.80 m clearance, a 12-minute walk from the hotel. The shopping-centre car park next door is 1.90 m, so not that one.</p>
@@ -1234,7 +1254,31 @@
       return ['cloud', 'cloudy'];
     }
     function render(d) {
-      var daily = d.daily;
+      var daily = d.daily, hourly = d.hourly;
+      (function strip() {
+        if (!hourly || !hourly.time) return;
+        var wrap = document.getElementById('wxstrip'); if (!wrap) return;
+        var nowKey = (function () { var n = new Date(); return n.getFullYear() + '-' + ('0' + (n.getMonth() + 1)).slice(-2) + '-' + ('0' + n.getDate()).slice(-2) + 'T' + ('0' + (n.getHours() - n.getHours() % 2)).slice(-2) + ':00'; })();
+        var any = false;
+        wrap.querySelectorAll('.wxs-day').forEach(function (day) {
+          var d0 = day.getAttribute('data-strip'), row = day.querySelector('.wxs-row'), html = '';
+          // 08:00 to 22:00, every two hours, on Saturday; 08:00 to 18:00 on Sunday (we leave)
+          var hours = d0.slice(-2) === '05' ? [8, 10, 12, 14, 16, 18, 20, 22] : [8, 10, 12, 14, 16, 18];
+          hours.forEach(function (h) {
+            var key = d0 + 'T' + ('0' + h).slice(-2) + ':00', i = hourly.time.indexOf(key);
+            if (i < 0) return;
+            var k = kind(hourly.weather_code[i]), night = hourly.is_day && hourly.is_day[i] === 0;
+            var pr = hourly.precipitation_probability[i];
+            html += '<div class="wxs-cell' + (night ? ' night' : '') + (key === nowKey ? ' now' : '') + '" title="' + k[1] + '">'
+              + '<span class="wxs-h">' + ('0' + h).slice(-2) + '</span>' + ICON[k[0]]
+              + '<span class="wxs-t">' + Math.round(hourly.temperature_2m[i]) + '°</span>'
+              + '<span class="wxs-r">' + (pr >= 10 ? pr + '%' : '') + '</span></div>';
+            any = true;
+          });
+          row.innerHTML = html;
+        });
+        wrap.hidden = !any;
+      })();
       document.querySelectorAll('.wx[data-day]').forEach(function (el) {
         var i = daily.time.indexOf(el.getAttribute('data-day'));
         if (i < 0) return;
@@ -1264,6 +1308,7 @@
       requestAnimationFrame(update);
     }
     var url = 'https://api.open-meteo.com/v1/forecast?latitude=50.63&longitude=3.06'
+      + '&hourly=temperature_2m,precipitation_probability,weather_code,is_day'
       + '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max,sunset'
       + '&timezone=Europe%2FParis&start_date=2026-12-05&end_date=2026-12-06';
     var cached = null;
