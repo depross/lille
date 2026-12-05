@@ -228,12 +228,25 @@
   .ck-reset button:hover { color: var(--muted); }
 
   /* ---- weather: day summary under each day header ---- */
-  .wx { display: none; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 12px; font-size: 13px; color: var(--muted); }
-  .wx.on { display: flex; }
-  .wx svg { width: 22px; height: 22px; flex: 0 0 auto; }
-  .wx b { font-weight: 400; color: var(--fg); font-variant-numeric: tabular-nums; }
-  .wx i { font-family: var(--font-accent); font-style: italic; font-weight: 300; font-size: 15px; color: var(--fg); }
-  .wx .sep { color: var(--dim); }
+  .wx {
+    display: none; grid-template-columns: auto 1fr; grid-template-areas: "ico main" "sub sub"; column-gap: 12px; row-gap: 8px; align-items: center;
+    margin-top: 14px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: #0B0A09; font-size: 13px; color: var(--muted);
+  }
+  .wx.on { display: grid; }
+  .wx-ico { grid-area: ico; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line); }
+  .wx-ico svg { width: 20px; height: 20px; color: var(--fg); }
+  .wx-main { grid-area: main; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; min-width: 0; }
+  .wx-main i { font-family: var(--font-accent); font-style: italic; font-weight: 300; font-size: 17px; color: var(--fg); }
+  .wx-main b { font-weight: 400; font-size: 22px; line-height: 1; color: var(--fg); font-variant-numeric: tabular-nums; margin-left: auto; }
+  .wx-main .wx-min { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .wx-sub { grid-area: sub; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
+  .wx-sub > span { display: grid; gap: 1px; font-size: 13px; color: var(--fg); font-variant-numeric: tabular-nums; }
+  .wx-sub em { font-style: normal; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--dim); }
+  @media (min-width: 480px) {
+    .wx { grid-template-columns: auto 1fr auto; grid-template-areas: "ico main sub"; }
+    .wx-sub { padding-top: 0; border-top: 0; border-left: 1px solid var(--line); padding-left: 14px; gap: 14px; grid-template-columns: repeat(3, auto); }
+    .wx-main b { margin-left: 0; }
+  }
   .rainplan { margin: 10px 0 0; padding: 10px 12px; border-left: 2px solid var(--now); font-size: 14px; color: var(--fg); background: rgba(74,140,255,.06); }
   .rainplan i { font-family: var(--font-accent); font-style: italic; font-weight: 300; color: var(--muted); }
   /* ---- the two of us, at the end of the journey ---- */
@@ -1301,11 +1314,13 @@
         if (i < 0) return;
         var k = kind(daily.weather_code[i]);
         var ss = (daily.sunset[i] || '').slice(11, 16);
-        el.innerHTML = ICON[k[0]] + '<i>' + k[1] + '</i>'
-          + '<span class="sep">·</span><span><b>' + Math.round(daily.temperature_2m_max[i]) + '°</b> / ' + Math.round(daily.temperature_2m_min[i]) + '°</span>'
-          + '<span class="sep">·</span><span>rain <b>' + Math.round(daily.precipitation_probability_max[i]) + '%</b></span>'
-          + '<span class="sep">·</span><span>wind ' + Math.round(daily.wind_speed_10m_max[i]) + ' km/h</span>'
-          + (ss ? '<span class="sep">·</span><span>sunset ' + ss + '</span>' : '');
+        el.innerHTML = '<span class="wx-ico">' + ICON[k[0]] + '</span>'
+          + '<span class="wx-main"><i>' + k[1] + '</i><b>' + Math.round(daily.temperature_2m_max[i]) + '°</b><span class="wx-min">/ ' + Math.round(daily.temperature_2m_min[i]) + '°</span></span>'
+          + '<span class="wx-sub">'
+          + '<span><em>Rain</em>' + Math.round(daily.precipitation_probability_max[i]) + '%</span>'
+          + '<span><em>Wind</em>' + Math.round(daily.wind_speed_10m_max[i]) + ' km/h</span>'
+          + (ss ? '<span><em>Sunset</em>' + ss + '</span>' : '')
+          + '</span>';
         el.classList.add('on');
       });
       (function rainPlan() {
