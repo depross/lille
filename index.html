@@ -1089,10 +1089,10 @@
     lead.hidden = !pre;
     tl.classList.toggle('pre', pre);
     if (pre) {
-      var daysLeft = Math.ceil((tripStart.getTime() - t) / 86400000);
+      var daysLeft = Math.round((new Date(tripStart.getFullYear(), tripStart.getMonth(), tripStart.getDate()) - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000);
       leadTime.textContent = 'Now · ' + hm(now);
       leadTitle.textContent = DAYS_LONG[now.getDay()] + ' ' + now.getDate() + ' ' + MONTHS[now.getMonth()];
-      leadSub.textContent = daysLeft <= 0 ? 'This morning.' : daysLeft === 1 ? 'Tomorrow we leave.' : (WORDS[daysLeft] || daysLeft) + ' days to go.';
+      leadSub.textContent = daysLeft <= 0 ? 'Today. We leave at 09:30.' : daysLeft === 1 ? 'Tomorrow we leave.' : (WORDS[daysLeft] || daysLeft) + ' days to go.';
     }
     var list = nodes();
     if (!list.length) return;
@@ -1130,8 +1130,8 @@
     tag.textContent = (PREVIEW ? 'preview · ' : 'now · ') + DAYS[now.getDay()] + ' ' + hm(now);
 
     if (t < tripStart.getTime()) {
-      var days = Math.ceil((tripStart.getTime() - t) / 86400000);
-      status.textContent = days === 1 ? 'Tomorrow.' : days + ' days to go.';
+      var days = Math.round((new Date(tripStart.getFullYear(), tripStart.getMonth(), tripStart.getDate()) - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000);
+      status.textContent = days <= 0 ? 'Today.' : days === 1 ? 'Tomorrow.' : days + ' days to go.';
     } else if (t > tripEnd.getTime()) {
       status.textContent = 'That was Lille.';
     } else {
