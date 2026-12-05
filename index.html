@@ -330,6 +330,7 @@
   .loc-btn.off { color: var(--muted); }
   @keyframes pulse-blue { 0% { box-shadow: 0 0 0 0 rgba(74,140,255,.5); } 70% { box-shadow: 0 0 0 7px rgba(74,140,255,0); } 100% { box-shadow: 0 0 0 7px rgba(74,140,255,0); } }
   @keyframes spin-ring { to { transform: rotate(360deg); } }
+  .map .me[hidden] { display: none; }
   .map .me .me-dot { fill: var(--now); stroke: var(--bg); stroke-width: 1.5; }
   .map .me .me-halo { fill: rgba(74,140,255,.18); animation: halo 2.4s ease-out infinite; transform-box: fill-box; transform-origin: center; }
   .map .me .me-acc { fill: rgba(74,140,255,.07); stroke: rgba(74,140,255,.35); stroke-width: .8; stroke-dasharray: 2 2; }
@@ -1204,13 +1205,13 @@
       var p = px(lat, lon);
       var inside = p[0] > -20 && p[0] < 620 && p[1] > -20 && p[1] < 620;
       if (!inside) {
-        me.hidden = true;
+        me.setAttribute('hidden', '');
         var dkm = Math.round(Math.sqrt(Math.pow((lat - 50.6315) * 111.3, 2) + Math.pow((lon - 3.0682) * 111.3 * K, 2)));
         label.textContent = dkm < 2 ? 'Just off the map' : dkm + ' km from the hotel';
         btn.classList.remove('wait'); btn.classList.add('live');
         return;
       }
-      me.hidden = false;
+      me.removeAttribute('hidden');
       me.setAttribute('transform', 'translate(' + p[0].toFixed(1) + ',' + p[1].toFixed(1) + ')');
       var accPx = Math.min(80, acc / 111320 * SX);
       me.querySelector('.me-acc').setAttribute('r', accPx > 8 ? accPx.toFixed(1) : 0);
@@ -1228,7 +1229,7 @@
     btn.addEventListener('click', function () {
       if (!navigator.geolocation) { fail(); return; }
       if (watch !== null) {
-        navigator.geolocation.clearWatch(watch); watch = null; me.hidden = true;
+        navigator.geolocation.clearWatch(watch); watch = null; me.setAttribute('hidden', '');
         btn.classList.remove('live', 'wait'); mapBtn.classList.remove('live'); label.textContent = 'Locate';
         return;
       }
