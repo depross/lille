@@ -158,8 +158,8 @@
   .viewer-bar button { background: none; border: 1px solid var(--line); color: var(--fg); border-radius: 999px; width: 34px; height: 34px; font-size: 18px; line-height: 1; cursor: pointer; }
   .viewer-track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; scrollbar-width: none; height: 100%; min-height: 0; }
   .viewer-track::-webkit-scrollbar { display: none; }
-  .viewer-track figure { flex: 0 0 100%; margin: 0; scroll-snap-align: center; display: grid; place-items: center; padding: 0 0 calc(16px + env(safe-area-inset-bottom, 0px)); min-width: 0; height: 100%; }
-  .viewer-track img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
+  .viewer-track figure { flex: 0 0 100%; margin: 0; scroll-snap-align: center; padding: 0 0 calc(16px + env(safe-area-inset-bottom, 0px)); min-width: 0; height: 100%; box-sizing: border-box; }
+  .viewer-track img { width: 100%; height: 100%; object-fit: contain; display: block; }
 
   /* ---- page column ---- */
   .page {
@@ -493,7 +493,7 @@
   .stop .warn b { font-weight: 500; }
   .stop ul.mini { margin: 4px 0 0; padding-left: 18px; color: var(--muted); font-size: 14px; display: grid; gap: 3px; }
   .stop.future { opacity: .72; }
-  .stop.done { opacity: .55; }
+  .stop.done > :not(.album) { opacity: .55; }
   .stop.current { opacity: 1; }
 
   /* ---- lead node: shown before the weekend, the now line passes through it ---- */
