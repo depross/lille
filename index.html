@@ -1312,12 +1312,12 @@
       + '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max,sunset'
       + '&timezone=Europe%2FParis&start_date=2026-12-05&end_date=2026-12-06';
     var cached = null;
-    try { cached = JSON.parse(localStorage.getItem('lille-wx') || 'null'); } catch (e) {}
+    try { cached = JSON.parse(localStorage.getItem('lille-wx2') || 'null'); } catch (e) {}
     if (cached && cached.at && Date.now() - cached.at < 3600000 && cached.data) { render(cached.data); return; }
     if (!window.fetch) return;
     fetch(url).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
       if (!d || !d.daily) return;
-      try { localStorage.setItem('lille-wx', JSON.stringify({ at: Date.now(), data: d })); } catch (e) {}
+      try { localStorage.setItem('lille-wx2', JSON.stringify({ at: Date.now(), data: d })); } catch (e) {}
       render(d);
     }).catch(function () { if (cached && cached.data) render(cached.data); });
   })();
