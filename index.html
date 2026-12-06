@@ -494,6 +494,7 @@
   .stop ul.mini { margin: 4px 0 0; padding-left: 18px; color: var(--muted); font-size: 14px; display: grid; gap: 3px; }
   .stop.future { opacity: .72; }
   .stop.done > :not(.album) { opacity: .55; }
+  body.nl .now-btn, body.nl .sheet, body.nl .sheet-bg { display: none !important; }
   .stop.current { opacity: 1; }
 
   /* ---- lead node: shown before the weekend, the now line passes through it ---- */
@@ -1201,9 +1202,138 @@
   }
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   function hm(d) { return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+  /* ---- Dutch version: ?language=nl ---- */
+  var LANG = /[?&](language|lang)=nl(&|$)/.test(location.search) ? 'nl' : 'en';
+  var NL = {
+    "Lille · 5–6 Dec": "Lille · 5–6 dec",
+    "Now": "Nu", "Settings": "Instellingen", "Trip": "Trip", "Car": "Auto",
+    "Parking, walking times and the checklist follow it.": "Parking, wandeltijden en de checklist volgen mee.",
+    "Map": "Kaart", "Where are we": "Waar zijn we", "A blue dot from the phone's location.": "Een blauw bolletje op basis van de locatie van de telefoon.",
+    "This phone": "Deze telefoon", "Checklist ticks": "Vinkjes checklist", "Kept on this phone only.": "Alleen op deze telefoon bewaard.", "Clear": "Wissen",
+    "Lunch, coffee and drinks picks": "Keuzes voor lunch, koffie en drinks",
+    "Darinka & Yves · Lille · December 2026": "Darinka & Yves · Lille · december 2026",
+    "Darinka & Yves · Lille · 5 – 6 December 2026 · one night away ·": "Darinka & Yves · Lille · 5 – 6 december 2026 · één nachtje weg ·",
+    "Darinka & Yves, one night away.": "Darinka & Yves, één nachtje weg.",
+    "Saturday 5 – Sunday 6 December 2026": "Zaterdag 5 – zondag 6 december 2026",
+    "Good to know": "Goed om te weten", "Weather, market, parking": "Weer, kerstmarkt, parking", "Sat": "Za", "Sun": "Zo",
+    "Christmas market on Rihour: Sat 11:00 to 22:00, Sun 11:00 to 20:30. Big wheel on Grand'Place. Sunday is Saint-Nicolas. Dark at 16:50.": "Kerstmarkt op Rihour: za 11:00 tot 22:00, zo 11:00 tot 20:30. Reuzenrad op de Grand'Place. Zondag is het Sinterklaas. Donker om 16:50.",
+    "Peugeot: park at the hotel.": "Peugeot: parkeren aan het hotel.",
+    "Buzz: Parking Grand Palais / Zénith, 2.80 m. 12 min walk. Not the shopping centre one (1.90 m).": "Buzz: Parking Grand Palais / Zénith, 2,80 m. 12 min wandelen. Niet die van het winkelcentrum (1,90 m).",
+    "The market has about ninety chalets, mulled wine, waffles and the usual, plus light-and-music parades on weekend evenings. The wheel is 50 m tall and the best view of the Flemish façades you'll get. The Rihour metro stop is under the square, so Saturday night is busy; mid-afternoon Sunday is calmer.": "De kerstmarkt telt een negentigtal chalets, glühwein, wafels en de rest, plus licht- en muziekparades op weekendavonden. Het rad is 50 m hoog en geeft het beste zicht op de Vlaamse gevels. Metrohalte Rihour ligt onder het plein, dus zaterdagavond is het druk; zondagnamiddag is rustiger.",
+    "LOSC play Auxerre at home on Saturday. The stadium is out in Villeneuve-d'Ascq, so the centre isn't affected, but the A1 and the ring road near the stadium will be busy around kick-off.": "LOSC speelt zaterdag thuis tegen Auxerre. Het stadion ligt in Villeneuve-d'Ascq, dus het centrum merkt er weinig van, maar de A1 en de ring bij het stadion zijn druk rond de aftrap.",
+    "Checklist": "Checklist", "This week": "Deze week", "By Friday evening.": "Tegen vrijdagavond.",
+    "Eva confirmed, Saturday 19:30": "Eva bevestigd, zaterdag 19:30", "Call if needed:": "Bellen indien nodig:",
+    "Massage confirmed, Saturday 17:15": "Massage bevestigd, zaterdag 17:15",
+    "Check arrival time and if we need swimwear for the pool.": "Aankomstuur checken en of we zwemgerief nodig hebben voor het zwembad.",
+    "Car chosen": "Auto gekozen", "Set it in Settings, the page follows.": "Instellen bij Instellingen, de pagina volgt.",
+    "ID cards": "Identiteitskaarten", "The real cards, not the app.": "De echte kaarten, niet de app.",
+    "Forecast checked on Friday": "Weerbericht gecheckt op vrijdag", "Weather is on the page.": "Het weer staat op de pagina.",
+    "Saturday morning": "Zaterdagochtend", "Before the car.": "Voor we vertrekken.",
+    "Live traffic checked before 10:30": "Verkeer gecheckt voor 10:30", "E17 and A22. LOSC plays at home, ring road can be busy.": "E17 en A22. LOSC speelt thuis, de ring kan druk zijn.",
+    "Packed light": "Licht gepakt", "One bag each.": "Eén tas elk.",
+    "Walking shoes on, something nicer for Eva in the bag": "Stapschoenen aan, iets mooiers voor Eva in de tas", "Cobbles all day. Eva is dressy.": "Hele dag kasseien. Eva is chic.",
+    "Charger and cable": "Lader en kabel", "Everything is on the phone.": "Alles staat op de telefoon.",
+    "Umbrella, gloves, scarf": "Paraplu, handschoenen, sjaal", "December, outdoors, windy wheel.": "December, buiten, winderig rad.",
+    "A little cash": "Wat cash", "For Méert and small cafés.": "Voor Méert en kleine cafés.",
+    "Sunday": "Zondag", "Before leaving the hotel.": "Voor we het hotel verlaten.",
+    "Check-out done, bags with reception": "Uitgecheckt, tassen aan de receptie", "Pickup around 15:15.": "Ophalen rond 15:15.",
+    "Room check: chargers, bathroom, wardrobe": "Kamer gecheckt: laders, badkamer, kast", "Where things get left.": "Waar dingen blijven liggen.",
+    "On foot": "Te voet", "Everything is within a quarter of an hour of the hotel.": "Alles ligt op een kwartier van het hotel.",
+    "Rihour · market": "Rihour · markt", "Cathedral": "Kathedraal", "Big wheel": "Reuzenrad", "Saturday": "Zaterdag", "now": "nu",
+    "Saturday 5 December": "Zaterdag 5 december", "City, massage, Eva.": "Stad, massage, Eva.",
+    "Leave Antwerp": "Vertrek uit Antwerpen", "1.5h. E17 to Kortrijk, A22 to Lille. Check traffic first.": "1,5 u. E17 tot Kortrijk, A22 naar Lille. Eerst het verkeer checken.",
+    "Around 12:50": "Rond 12:50", "Drive to the hotel, park there": "Naar het hotel rijden, daar parkeren", "Straight to the hotel, car stays there.": "Rechtstreeks naar het hotel, de auto blijft daar.",
+    "Open in Maps": "Open in Maps",
+    "How it went: wrong address in the GPS, Darinka on no breakfast. Could have gone wrong. It didn't. We found it together.": "Hoe het ging: verkeerd adres in de gps, Darinka zonder ontbijt. Had kunnen mislopen. Deed het niet. Samen gevonden.",
+    "Park at Euralille Grand Palais / Zénith": "Parkeren aan Euralille Grand Palais / Zénith",
+    "Indigo, 2.80 m, Buzz fits. Car stays here all weekend. Not the shopping centre parking (1.90 m).": "Indigo, 2,80 m, de Buzz past. De auto blijft hier het hele weekend. Niet de parking van het winkelcentrum (1,90 m).",
+    "12 min walk to the hotel.": "12 min wandelen naar het hotel.",
+    "Drop the bags at L'Hermitage Gantois": "Tassen afzetten in L'Hermitage Gantois", "Bags at reception, room later.": "Tassen aan de receptie, kamer later.",
+    "Call": "Bellen", "More": "Meer",
+    "The building is older than the city's belfry. A wealthy merchant, Jean de la Cambe, known as Gantois, founded it in 1462 as a hospice for the poor, and it kept that role for more than five centuries, until 1995.": "Het gebouw is ouder dan het belfort van de stad. Een rijke koopman, Jean de la Cambe, bijgenaamd Gantois, stichtte het in 1462 als hospice voor de armen, en dat bleef het meer dan vijf eeuwen, tot 1995.",
+    "The Flemish façade on Rue Pierre Mauroy is from the 15th century, the chapel still stands, and the four inner courtyards are what the hotel was built around when it opened in 2003. The spa, the massage and breakfast are all inside the old walls.": "De Vlaamse gevel aan de Rue Pierre Mauroy dateert uit de 15de eeuw, de kapel staat er nog, en rond de vier binnenkoeren werd het hotel gebouwd dat in 2003 opende. De spa, de massage en het ontbijt zitten allemaal binnen de oude muren.",
+    "Lunch in Vieux-Lille": "Lunch in Vieux-Lille", "Straight to lunch, kitchens close around 14:30. Something light, Eva is tonight.": "Meteen lunchen, de keukens sluiten rond 14:30. Iets lichts, vanavond is het Eva.",
+    "Where? Three ideas": "Waar? Drie ideeën",
+    "Galettes and cider, Rue Esquermoise. Light. From 12:00.": "Galettes en cider, Rue Esquermoise. Licht. Vanaf 12:00.",
+    "Small estaminet, Rue de la Monnaie. From 11:30.": "Klein estaminet, Rue de la Monnaie. Vanaf 11:30.",
+    "Classic estaminet, welsh and carbonade. Heavy. Be there at 11:45.": "Klassiek estaminet, welsh en carbonade. Zwaar. Om 11:45 aanwezig zijn.",
+    "Website": "Website", "Lunch": "Lunch",
+    "Historic Lille": "Historisch Lille",
+    "Grand'Place (wheel, tree), Vieille Bourse, then the Christmas market on Rihour. First look by day, back tonight when it's lit.": "Grand'Place (rad, kerstboom), Vieille Bourse, dan de kerstmarkt op Rihour. Eerst overdag, vanavond terug als alles verlicht is.",
+    "12 min from the hotel. No rush.": "12 min van het hotel. Geen haast.",
+    "The column in the middle of Grand'Place is the Déesse, raised in 1845 to remember the siege of 1792, when the city held out against the Austrians. The ornate 1930s building with the lettering on the roof is the old Voix du Nord newspaper.": "De zuil midden op de Grand'Place is de Déesse, opgericht in 1845 ter herinnering aan het beleg van 1792, toen de stad standhield tegen de Oostenrijkers. Het rijkversierde gebouw uit de jaren 1930 met de letters op het dak is de oude krant La Voix du Nord.",
+    "The Vieille Bourse is twenty-four identical merchants' houses around one courtyard, built in 1652 just before Lille became French. The courtyard is the best bit: second-hand booksellers and chess players most afternoons.": "De Vieille Bourse bestaat uit vierentwintig identieke koopmanshuizen rond één binnenkoer, gebouwd in 1652, net voor Lille Frans werd. De binnenkoer is het mooiste: tweedehandsboekverkopers en schakers, de meeste namiddagen.",
+    "Place Rihour has the remains of the Dukes of Burgundy's palace, now the tourist office. The streets between it and Grand'Place are the shopping ones.": "Op Place Rihour staan de resten van het paleis van de hertogen van Bourgondië, nu de dienst voor toerisme. De straten ertussen en de Grand'Place zijn de winkelstraten.",
+    "Cobbles, boutiques, Méert": "Kasseien, boetieks, Méert", "Rue Esquermoise and around. Méert for the waffles.": "Rue Esquermoise en omgeving. Méert voor de wafels.",
+    "How it went: Méert was packed. Moved to Sunday.": "Hoe het ging: Méert zat stampvol. Verschoven naar zondag.",
+    "Méert has been on this street since 1761, with the shop interior from 1839 barely touched. The waffle is thin, oval and filled with Madagascar vanilla cream, made to the same recipe since 1849. De Gaulle, born in Lille, had them sent to Paris.": "Méert zit al sinds 1761 in deze straat, met een winkelinterieur uit 1839 dat amper veranderd is. De wafel is dun, ovaal en gevuld met vanillecrème uit Madagaskar, naar hetzelfde recept sinds 1849. De Gaulle, geboren in Lille, liet ze naar Parijs sturen.",
+    "There is a tearoom at the back if it's cold, and a queue at the counter if it's not. Rue de la Monnaie and Place aux Oignons, just behind, are the prettiest cobbles in the old town.": "Achteraan is er een tearoom als het koud is, en een rij aan de toonbank als het dat niet is. Rue de la Monnaie en Place aux Oignons, net erachter, zijn de mooiste kasseien van de oude stad.",
+    "Back to the hotel": "Terug naar het hotel", "Bags, check-in, freshen up. 14 min from Méert. Dark at 17:00.": "Tassen, inchecken, opfrissen. 14 min van Méert. Donker om 17:00.",
+    "Massage & wellness": "Massage & wellness", "Pool after, then get ready for Eva.": "Daarna het zwembad, dan klaarmaken voor Eva.",
+    "Walk to Eva": "Wandelen naar Eva", "14 min. Rue Pierre Mauroy, Grand'Place, past the market, Rue Esquermoise.": "14 min. Rue Pierre Mauroy, Grand'Place, langs de kerstmarkt, Rue Esquermoise.",
+    "Dinner at Eva Restaurant": "Diner bij Eva Restaurant", "Booked for 19:30.": "Gereserveerd om 19:30.",
+    "Eva took over the old Compostelle, a Renaissance townhouse on Rue Saint-Étienne with a glass roof over the main room. The house has been a pilgrims' inn and, during the Occupation, something less respectable.": "Eva nam het oude Compostelle over, een renaissancehuis in de Rue Saint-Étienne met een glazen dak boven de grote zaal. Het huis was ooit een pelgrimsherberg en, tijdens de bezetting, iets minder respectabels.",
+    "The kitchen does contemporary Eastern European cooking, Russian-leaning: salmon koulibiac, pâté en croûte, caramelised blinis, a rose pavlova. Early evening is calm and dressed up; the music rises later on. We'll be in the calm part.": "De keuken is hedendaags Oost-Europees, met een Russische inslag: zalmkoulibiac, pâté en croûte, gekarameliseerde blini's, een pavlova met roos. Vroeg op de avond is het rustig en chic; later gaat de muziek omhoog. Wij zitten in het rustige deel.",
+    "After dinner we stay at Eva.": "Na het eten blijven we bij Eva.", "Drinks with Taki & Laurent, they know the place.": "Drinks met Taki & Laurent, zij kennen de plek.",
+    "Late": "Laat", "Walk back to the hotel": "Terugwandelen naar het hotel", "14 min back. Breakfast from 09:30, no alarm.": "14 min terug. Ontbijt vanaf 09:30, geen wekker.",
+    "Sunday 6 December": "Zondag 6 december", "Breakfast, walk, museum, home.": "Ontbijt, wandeling, museum, naar huis.",
+    "Breakfast at the hotel": "Ontbijt in het hotel", "Included.": "Inbegrepen.",
+    "Check out, leave the bags": "Uitchecken, tassen achterlaten", "Bags at reception till 15:15.": "Tassen aan de receptie tot 15:15.", "Market opens at 11:00.": "De kerstmarkt opent om 11:00.",
+    "How it went: bags dropped, mascara forgotten. Four supermarkets later, Monoprix had it. Sunday saved.": "Hoe het ging: tassen afgezet, mascara vergeten. Vier supermarkten later had de Monoprix ze. Zondag gered.",
+    "The mascara": "De mascara",
+    "Walk through Vieux-Lille": "Wandeling door Vieux-Lille",
+    "Cathedral, coffee, the wheel if it's clear. Cathedral 17 min from the hotel, 18 min on to the museum.": "Kathedraal, koffie, het rad als het helder is. Kathedraal op 17 min van het hotel, dan 18 min naar het museum.",
+    "How it went: Méert, second try. Got in. Waffles and a spritz.": "Hoe het ging: Méert, tweede poging. Binnengeraakt. Wafels en een spritz.",
+    "Notre-Dame-de-la-Treille took 145 years. Begun in 1854 in neo-Gothic, abandoned with a temporary brick front, and only finished in 1999 with a thin marble façade that looks grey from outside and glows orange-pink from inside when the light is right. Go in for that.": "Notre-Dame-de-la-Treille heeft 145 jaar geduurd. Begonnen in 1854 in neogotiek, opgegeven met een tijdelijke bakstenen voorgevel, en pas in 1999 afgewerkt met een dunne marmeren gevel die van buiten grijs lijkt en van binnen oranjeroze oplicht als het licht goed zit. Daarvoor ga je binnen.",
+    "Coffee, two doors from the hotel": "Koffie, twee deuren van het hotel",
+    "2 min from the hotel. Few seats. Sunday from 10:00.": "2 min van het hotel. Weinig plaatsen. Zondag vanaf 10:00.",
+    "Good coffee, scones. Sunday from 9:00.": "Goede koffie, scones. Zondag vanaf 9:00.",
+    "Sunday walk": "Zondagse wandeling",
+    "Light lunch": "Lichte lunch", "On the way to the museum.": "Op weg naar het museum.",
+    "Baos, tiny place next to the museum. Sunday 12:00 to 15:00.": "Baos, piepklein, naast het museum. Zondag 12:00 tot 15:00.",
+    "Bistro, west of République. Sunday till 16:00, book.": "Bistro, ten westen van République. Zondag tot 16:00, reserveren.",
+    "If not on Saturday. Sunday 12:00 to 16:00.": "Als het zaterdag niet gelukt is. Zondag 12:00 tot 16:00.",
+    "Sunday 10:00 to 18:00, €7. Flemish masters, Rubens, Goya, Rodin. 7 min from the hotel.": "Zondag 10:00 tot 18:00, € 7. Vlaamse meesters, Rubens, Goya, Rodin. 7 min van het hotel.",
+    "Plan B: Hospice Comtesse in Vieux-Lille.": "Plan B: Hospice Comtesse in Vieux-Lille.",
+    "Opened in 1892 in a palace built for the purpose, and still counted as the second museum of France after the Louvre. Rubens and Van Dyck upstairs, Goya's two famous old women, Delacroix, Courbet, and the Impressionists in a smaller room.": "Geopend in 1892 in een paleis dat ervoor gebouwd werd, en nog altijd het tweede museum van Frankrijk na het Louvre. Rubens en Van Dyck boven, de twee beroemde oude vrouwen van Goya, Delacroix, Courbet, en de impressionisten in een kleinere zaal.",
+    "The basement has something unexpected: the relief plans, enormous 18th-century scale models of the fortified towns of the north, Lille included. Ninety minutes is enough if we pick two floors and don't try to do everything.": "In de kelder zit iets onverwachts: de reliëfplannen, enorme 18de-eeuwse maquettes van de vestingsteden van het noorden, Lille inbegrepen. Anderhalf uur volstaat als we twee verdiepingen kiezen en niet alles willen zien.",
+    "Collect the bags and the Peugeot": "Tassen en de Peugeot ophalen", "Both at the hotel.": "Allebei aan het hotel.",
+    "Collect the bags and the Buzz": "Tassen en de Buzz ophalen", "12 min walk to Grand Palais.": "12 min wandelen naar Grand Palais.",
+    "Around 15:45": "Rond 15:45", "Drive to Antwerp": "Terug naar Antwerpen", "About 2h. Antwerp ring will be busy.": "Ongeveer 2 u. De Antwerpse ring zal druk zijn.",
+    "Early evening": "Vooravond", "Antwerp": "Antwerpen", "Home.": "Thuis.",
+    "Lille, December 2026": "Lille, december 2026", "hospitality Belgium": "hospitality België",
+    "Today. We leave at 10:30.": "Vandaag. We vertrekken om 10:30.", "Tomorrow we leave.": "Morgen vertrekken we.", "days to go.": "dagen te gaan.",
+    "Today.": "Vandaag.", "Tomorrow.": "Morgen.", "That was Lille.": "Dat was Lille.", "This is now.": "Dit is nu.",
+    "Rain": "Regen", "Wind": "Wind", "Sunset": "Zonsondergang",
+    "clear": "helder", "mostly clear": "overwegend helder", "partly cloudy": "halfbewolkt", "overcast": "bewolkt", "fog": "mist", "drizzle": "motregen",
+    "heavy rain": "zware regen", "rain": "regen", "showers": "buien", "thunder": "onweer", "cloudy": "bewolkt"
+  };
+  var NL_DAYS = ['zo','ma','di','wo','do','vr','za'], NL_DAYS_LONG = ['zondag','maandag','dinsdag','woensdag','donderdag','vrijdag','zaterdag'];
+  var NL_MONTHS = ['januari','februari','maart','april','mei','juni','juli','augustus','september','oktober','november','december'];
+  function tr(s) { return (LANG === 'nl' && NL[s]) || s; }
+  if (LANG === 'nl') {
+    document.documentElement.lang = 'nl';
+    document.body.classList.add('nl');
+    document.title = 'Lille Weekend';
+    var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
+    var txtNodes = [], tn;
+    while ((tn = walker.nextNode())) txtNodes.push(tn);
+    txtNodes.forEach(function (node) {
+      var p = node.parentNode;
+      if (!p || p.tagName === 'SCRIPT' || p.tagName === 'STYLE') return;
+      var raw = node.nodeValue, s = raw.trim();
+      if (!s) return;
+      var out = NL[s];
+      if (!out) { var m = /^(\d+) photos?$/.exec(s); if (m) out = m[1] + " foto's"; }
+      if (out) node.nodeValue = raw.replace(s, out);
+    });
+    document.querySelectorAll('[title]').forEach(function (el) { var v = NL[el.getAttribute('title')]; if (v) el.setAttribute('title', v); });
+  }
+
   var DAYS = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
   var DAYS_LONG = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
   var MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  if (LANG === 'nl') { DAYS = NL_DAYS; DAYS_LONG = NL_DAYS_LONG; MONTHS = NL_MONTHS; }
   var WORDS = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
   var lead = document.getElementById('lead');
   var leadTime = document.getElementById('lead-time');
@@ -1228,9 +1358,9 @@
     tl.classList.toggle('pre', pre);
     if (pre) {
       var daysLeft = Math.round((new Date(tripStart.getFullYear(), tripStart.getMonth(), tripStart.getDate()) - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000);
-      leadTime.textContent = 'Now · ' + hm(now);
+      leadTime.textContent = tr('Now') + ' · ' + hm(now);
       leadTitle.textContent = DAYS_LONG[now.getDay()] + ' ' + now.getDate() + ' ' + MONTHS[now.getMonth()];
-      leadSub.textContent = daysLeft <= 0 ? 'Today. We leave at 10:30.' : daysLeft === 1 ? 'Tomorrow we leave.' : (WORDS[daysLeft] || daysLeft) + ' days to go.';
+      leadSub.textContent = daysLeft <= 0 ? tr('Today. We leave at 10:30.') : daysLeft === 1 ? tr('Tomorrow we leave.') : (LANG === 'nl' ? daysLeft : (WORDS[daysLeft] || daysLeft)) + ' ' + tr('days to go.');
     }
     var list = nodes();
     if (!list.length) return;
@@ -1265,15 +1395,15 @@
       if (slotNow && !slotNow.open && !slotNow.hasAttribute('data-touched')) { slotNow.open = true; }
     }
 
-    tag.textContent = (PREVIEW ? 'preview · ' : 'now · ') + DAYS[now.getDay()] + ' ' + hm(now);
+    tag.textContent = (PREVIEW ? 'preview · ' : tr('now') + ' · ') + DAYS[now.getDay()] + ' ' + hm(now);
 
     if (t < tripStart.getTime()) {
       var days = Math.round((new Date(tripStart.getFullYear(), tripStart.getMonth(), tripStart.getDate()) - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000);
-      status.textContent = days <= 0 ? 'Today.' : days === 1 ? 'Tomorrow.' : days + ' days to go.';
+      status.textContent = days <= 0 ? tr('Today.') : days === 1 ? tr('Tomorrow.') : days + ' ' + tr('days to go.');
     } else if (t > tripEnd.getTime()) {
-      status.textContent = 'That was Lille.';
+      status.textContent = tr('That was Lille.');
     } else {
-      status.textContent = 'This is now.';
+      status.textContent = tr('This is now.');
     }
   }
 
@@ -1435,7 +1565,7 @@
             if (i < 0) return;
             var k = kind(hourly.weather_code[i]), night = hourly.is_day && hourly.is_day[i] === 0;
             var pr = hourly.precipitation_probability[i];
-            html += '<div class="wxs-cell' + (night ? ' night' : '') + (key === nowKey ? ' now' : '') + '" title="' + k[1] + '">'
+            html += '<div class="wxs-cell' + (night ? ' night' : '') + (key === nowKey ? ' now' : '') + '" title="' + tr(k[1]) + '">'
               + '<span class="wxs-h">' + ('0' + h).slice(-2) + '</span>' + ICON[k[0]]
               + '<span class="wxs-t">' + Math.round(hourly.temperature_2m[i]) + '°</span>'
               + '<span class="wxs-r">' + (pr >= 10 ? pr + '%' : '') + '</span></div>';
@@ -1451,11 +1581,11 @@
         var k = kind(daily.weather_code[i]);
         var ss = (daily.sunset[i] || '').slice(11, 16);
         el.innerHTML = '<span class="wx-ico">' + ICON[k[0]] + '</span>'
-          + '<span class="wx-main"><i>' + k[1] + '</i><b>' + Math.round(daily.temperature_2m_max[i]) + '°</b><span class="wx-min">/ ' + Math.round(daily.temperature_2m_min[i]) + '°</span></span>'
+          + '<span class="wx-main"><i>' + tr(k[1]) + '</i><b>' + Math.round(daily.temperature_2m_max[i]) + '°</b><span class="wx-min">/ ' + Math.round(daily.temperature_2m_min[i]) + '°</span></span>'
           + '<span class="wx-sub">'
-          + '<span><em>Rain</em>' + Math.round(daily.precipitation_probability_max[i]) + '%</span>'
-          + '<span><em>Wind</em>' + Math.round(daily.wind_speed_10m_max[i]) + ' km/h</span>'
-          + (ss ? '<span><em>Sunset</em>' + ss + '</span>' : '')
+          + '<span><em>' + tr('Rain') + '</em>' + Math.round(daily.precipitation_probability_max[i]) + '%</span>'
+          + '<span><em>' + tr('Wind') + '</em>' + Math.round(daily.wind_speed_10m_max[i]) + ' km/h</span>'
+          + (ss ? '<span><em>' + tr('Sunset') + '</em>' + ss + '</span>' : '')
           + '</span>';
         el.classList.add('on');
       });
